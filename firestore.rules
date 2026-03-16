@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: tasks
+    // Fields:
+    //   - userId: string (required) - UID of the owner
+    //   - date: string (required) - YYYY-MM-DD
+    //   - text: string (required, 1-500 chars)
+    //   - completed: bool (required)
+    //   - createdAt: timestamp (required)
+    //
+    // Collection: dailySummaries
+    // Fields:
+    //   - userId: string (required) - UID of the owner
+    //   - date: string (required) - YYYY-MM-DD
+    //   - completedToday: bool (required)
+    //   - tomorrowPlan: string (required, 0-2000 chars)
+    //   - createdAt: timestamp (required)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == "wangqiurui1026@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll(['userId', 'date', 'text', 'completed', 'createdAt']) &&
+             data.userId is string &&
+             data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             data.text is string && data.text.size() > 0 && data.text.size() <= 500 &&
+             data.completed is bool &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidSummary(data) {
+      return data.keys().hasAll(['userId', 'date', 'completedToday', 'tomorrowPlan', 'createdAt']) &&
+             data.userId is string &&
+             data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             data.completedToday is bool &&
+             data.tomorrowPlan is string && data.tomorrowPlan.size() <= 2000 &&
+             data.createdAt is timestamp;
+    }
+
+    match /tasks/{taskId} {
+      allow read, write: if true;
+    }
+
+    match /dailySummaries/{summaryId} {
+      allow read, write: if true;
+    }
+  }
+}

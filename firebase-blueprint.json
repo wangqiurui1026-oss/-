@@ -1,0 +1,40 @@
+{
+  "entities": {
+    "Task": {
+      "title": "Task",
+      "description": "A study task for a specific day",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the user" },
+        "date": { "type": "string", "description": "Date in YYYY-MM-DD format" },
+        "text": { "type": "string", "description": "Task description" },
+        "completed": { "type": "boolean", "description": "Whether the task is done" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["userId", "date", "text", "completed", "createdAt"]
+    },
+    "DailySummary": {
+      "title": "Daily Summary",
+      "description": "End of day summary and tomorrow's plan",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the user" },
+        "date": { "type": "string", "description": "Date in YYYY-MM-DD format" },
+        "completedToday": { "type": "boolean", "description": "Confirmation of completion" },
+        "tomorrowPlan": { "type": "string", "description": "Plan for tomorrow" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["userId", "date", "completedToday", "tomorrowPlan", "createdAt"]
+    }
+  },
+  "firestore": {
+    "tasks": {
+      "schema": "Task",
+      "description": "Collection of study tasks"
+    },
+    "dailySummaries": {
+      "schema": "DailySummary",
+      "description": "Collection of daily summaries and plans"
+    }
+  }
+}
